@@ -9,7 +9,7 @@ inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/CRM_WB_half_win
 Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 
 %%2. Voxelizing
-[voxelizedModel, quadSurfaceMeshOnCartesianGrid_] = VoxelizeDomain_WingCRM(1900, [1 1 2.0]);
+[voxelizedModel, quadSurfaceMeshOnCartesianGrid_] = VoxelizeDomain_WingCRM(1900, [1 1 1.0]);
 % figure; Vis_DrawTriMesh(quadSurfaceMeshOnCartesianGrid_,1,[]);
 
 %%2.1 Project the native voxel quads onto the triangle surface
@@ -151,5 +151,15 @@ rootGapFaces = rootGapFaces(inRootGap);
 rootGapOwners = quadSurfaceMeshOnCartesianGrid_.ownerElementIDs(rootGapFaces);
 rootGapPassiveElements = setdiff(rootGapOwners,passiveElements_);
 passiveElements_ = union(passiveElements_,rootGapPassiveElements);
+passiveElements_ = sort(passiveElements_);
+disp(['Passive ratio: ', sprintf('%f', numel(passiveElements_)/meshHierarchy_.numElements)]);
 
+%% Check FEM model
 figure; ShowFEModel();
+
+
+%%4.0 Port *.TopVoxel
+testLoad = loadingCond_(2);
+[~, overlapednodes] = intersect(testLoad.arr(:,1), loadingCond_(3).arr(:,1));
+testLoad.arr(overlapednodes,2:4) = testLoad.arr(overlapednodes,2:4) + loadingCond_(3).arr(:,2:4);
+ExportTopVoxels_WingCRM('./out/WingCRM_R1900_e16x16x16mm.TopVoxel', testLoad);
