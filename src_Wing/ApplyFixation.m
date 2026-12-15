@@ -1,6 +1,10 @@
-function fixingCond = ApplyFixation(xStart, xEnd)
+function fixingCond = ApplyFixation(xStart, xEnd, varargin)
 	global meshHierarchy_;
-	
+	if 2==nargin
+		t = 1;
+	else
+		t = varargin{1};
+	end
 	resX = meshHierarchy_.resX;
 	resY = meshHierarchy_.resY;
 	resZ = meshHierarchy_.resZ;
@@ -25,7 +29,7 @@ function fixingCond = ApplyFixation(xStart, xEnd)
 		tmp2 = find(tmp);
 		if isempty(tmp2), continue; end
 		fixGroup(end,ii,:) = 0;
-		fixGroup(end,ii,tmp2(end)) = 1;
+		fixGroup(end,ii,tmp2(end-t:end)) = 1;
 	end
 	semiFixedNodes = find(fixGroup);
 	[~, ia] = setdiff(allFixedNodes,semiFixedNodes);

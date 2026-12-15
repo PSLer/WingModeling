@@ -21,7 +21,7 @@ function ShowFEModel()
 		hd2 = [];
 	end
 	
-	if 1 %%Loads
+	if 0 %%Loads
 		loadedV = nodeCoords_(loadingCond_(2).arr(:,1),:);
 		plot3(loadedV(:,1), loadedV(:,2), loadedV(:,3), '.r');
 	else
