@@ -3,6 +3,7 @@
 global outPath_; outPath_ = './out/';
 global inputSurfaceTriMesh_; inputSurfaceTriMesh_ = struct('vertices', [], 'faces', []);
 global originalSurfaceTriMeshFrom_p3d_; originalSurfaceTriMeshFrom_p3d_ = struct('vertices', [], 'faces', []);
+global pspWingMesh_; pspWingMesh_ = struct('vertices', [], 'faces', []);
 global quadSurfaceMeshOnCartesianGrid_; quadSurfaceMeshOnCartesianGrid_ = struct('vertices', [], 'faces', []);
 global quadSurfaceMeshOnCartesianGridMorphed_; quadSurfaceMeshOnCartesianGridMorphed_ = struct('vertices', [], 'faces', []); %%nodes projected onto inputSurfaceTriMesh_
 global meshHierarchy_; meshHierarchy_ = Data_CartesianMeshStruct();

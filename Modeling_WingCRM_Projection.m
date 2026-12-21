@@ -12,7 +12,7 @@ Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 [voxelizedModel, quadSurfaceMeshOnCartesianGrid_] = VoxelizeDomain_WingCRM(3800, [1 1 1]);
 % figure; Vis_DrawTriMesh(quadSurfaceMeshOnCartesianGrid_,1,[]);
 
-%%2.1 Project the native voxel quads onto the triangle surface
+%%2.1 Project the native voxel quads onto the triangle surface (refer to [Buckenbuger2025CGF] paper)
 if 0
 	projectionOptions.QualityMode = 'surface';
 	% For volume checks:

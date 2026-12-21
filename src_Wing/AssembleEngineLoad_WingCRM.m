@@ -1,9 +1,9 @@
 function [engineLoad,info] = AssembleEngineLoad_WingCRM(quadMesh,boundaryNodeIDs,engine)
 % Apply a force and moment over a fixed XY footprint on the lower wing skin.
 % Offsets are measured in metres from the area-weighted attachment center.
-v=double(quadMesh.vertices);
-f=double(quadMesh.faces);
-boundaryNodeIDs=double(boundaryNodeIDs(:));
+v=quadMesh.vertices;
+f=quadMesh.faces;
+boundaryNodeIDs=boundaryNodeIDs(:);
 assert(size(f,2)==4 && numel(boundaryNodeIDs)==size(v,1), ...
     'WingCRM:EngineNodeOrder','Boundary IDs must match the quadrilateral vertex order.');
 validateattributes(engine.centerXY,{'numeric'},{'real','finite','size',[1 2]});
@@ -18,7 +18,7 @@ lo=engine.centerXY-engine.halfWidthXY;
 hi=engine.centerXY+engine.halfWidthXY;
 
 % Filter in chunks. Only the small attachment patch needs clipping.
-ids=zeros(0,1); area=zeros(0,1);
+nodeArea=sparse(size(v,1),1);
 for first=1:100000:size(f,1)
     rows=first:min(first+99999,size(f,1));
     faces=f(rows,:);
@@ -27,15 +27,15 @@ for first=1:100000:size(f,1)
     overlaps=all(max(max(xy1,xy2),max(xy3,xy4))>lo & ...
                  min(min(xy1,xy2),min(xy3,xy4))<hi,2);
     faces=faces(overlaps,:);
-    p=v(faces(:,1),:);
-    e1=v(faces(:,2),:)-p;
-    e2=v(faces(:,4),:)-p;
+    p=double(v(faces(:,1),:));
+    e1=double(v(faces(:,2),:))-p;
+    e2=double(v(faces(:,4),:))-p;
     n=cross(e1,e2,2);
     lower=find(n(:,3)<-.5*vecnorm(n,2,2));
     localArea=zeros(numel(lower),4);
     for j=1:numel(lower)
         k=lower(j);
-        polygon=v(faces(k,:),1:2);
+        polygon=double(v(faces(k,:),1:2));
         for axis=1:2
             polygon=clipEdge(polygon,axis,lo(axis),1);
             polygon=clipEdge(polygon,axis,hi(axis),-1);
@@ -56,16 +56,15 @@ for first=1:100000:size(f,1)
         end
     end
     nodeBlock=faces(lower,:);
-    active=localArea>0;
-    ids=[ids;nodeBlock(active)]; %#ok<AGROW>
-    area=[area;localArea(active)]; %#ok<AGROW>
+    active=localArea(:)>0;
+    ids=double(nodeBlock(:));
+    nodeArea=nodeArea+sparse(ids(active),ones(nnz(active),1),localArea(active),size(v,1),1);
 end
-[nodes,~,group]=unique(ids);
+[nodes,~,area]=find(nodeArea);
 assert(~isempty(nodes),'WingCRM:EngineFootprint', ...
     'No lower-wing faces overlap the physical engine footprint. Check mesh and footprint coordinates.');
-area=accumarray(group,area);
 w=area/sum(area);
-x=v(nodes,:);
+x=double(v(nodes,:));
 center=w.'*x;
 r=x-center;
 gravity=[0 0 -9.80665*engine.massKg];
@@ -78,7 +77,7 @@ if any(requestedMoment~=0)
     assert(rcond(J)>1e-12,'WingCRM:EngineFootprint','The attachment patch cannot resolve the requested moment.');
     force=force+w.*cross(repmat((J\requestedMoment.').',numel(nodes),1),r,2);
 end
-engineLoad=[boundaryNodeIDs(nodes),force];
+engineLoad=[double(boundaryNodeIDs(nodes)),force];
 info.attachmentCenterM=center;
 info.attachmentAreaM2=sum(area);
 info.nodeCount=numel(nodes);
