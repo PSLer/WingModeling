@@ -58,4 +58,42 @@ function meshInput = LoadTriFaceMesh_objFormat_WingCRM(fileName)
 	meshInput.vertices = vertices;
 	meshInput.faces = faces;
 	meshInput = orderfields(meshInput,{'vertices','faces','groupNames','faceGroupID'});
+	
+	global bBox_ frame_;
+	[bBox_,frame_] = fitWingBox(vertices,faces);	
+end
+
+
+function [box,frame] = fitWingBox(vertices,faces)
+	% CRM coordinates use X along the chord, Y along the span and Z up.
+	% Sample interior span stations so neither the root nor the tip cap sets the slopes.
+	minY = min(vertices(:,2));
+	maxY = max(vertices(:,2));
+	stations = minY + (maxY-minY)*linspace(.1,.9,21)';
+	edgeStart = vertices(reshape(faces(:,[1 2 3]),[],1),:);
+	edgeEnd = vertices(reshape(faces(:,[2 3 1]),[],1),:);
+	leadingX = zeros(size(stations));
+	midHeight = zeros(size(stations));
+	for i = 1:numel(stations)
+		y = stations(i);
+		crossing = (edgeStart(:,2)<y) ~= (edgeEnd(:,2)<y);
+		a = edgeStart(crossing,:);
+		b = edgeEnd(crossing,:);
+		t = (y-a(:,2))./(b(:,2)-a(:,2));
+		section = a+t.*(b-a);
+		leadingX(i) = min(section(:,1));
+		midHeight(i) = (min(section(:,3))+max(section(:,3)))/2;
+	end
+	% Fit sweep to the leading edge and dihedral to the sectional mid-height.
+	sweep = polyfit(stations,leadingX,1);
+	dihedral = polyfit(stations,midHeight,1);
+	basis = [1 0 0; sweep(1) 1 dihedral(1); 0 0 1];
+	localVertices = (vertices-vertices(1,:))/basis;
+	lower = min(localVertices,[],1);
+	upper = max(localVertices,[],1);
+	bits = [0 0 0; 1 0 0; 1 1 0; 0 1 0; 0 0 1; 1 0 1; 1 1 1; 0 1 1];
+	corners = vertices(1,:) + (lower+bits.*(upper-lower))*basis;
+	box.eNodMat = [2 4 3 1 6 8 7 5];
+	box.vertices(box.eNodMat,:) = corners;
+	frame = reshape((corners([2 4 5],:)-corners(1,:)).',1,9);
 end

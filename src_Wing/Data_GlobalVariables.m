@@ -8,20 +8,20 @@ global quadSurfaceMeshOnCartesianGrid_; quadSurfaceMeshOnCartesianGrid_ = struct
 global quadSurfaceMeshOnCartesianGridMorphed_; quadSurfaceMeshOnCartesianGridMorphed_ = struct('vertices', [], 'faces', []); %%nodes projected onto inputSurfaceTriMesh_
 global meshHierarchy_; meshHierarchy_ = Data_CartesianMeshStruct();
 global boundingBox_; boundingBox_ = [];
-global bBox_;
-bBox_.vertices = [
-	15.023020579    26.386739200	2.100000000
-	0.000000000  	0.000000000		0.000000000
-	26.788998012    26.386739200	2.100000000
-	11.765977433	0.000000000		0.000000000
-	15.023020579    26.386739200	3.952866730
-	0.000000000  	0.000000000		1.852866730
-	26.788998012    26.386739200	3.952866730
-	11.765977433	0.000000000		1.852866730
-];
-bBox_.eNodMat = [2 4 3 1 6 8 7 5];	
-global frame_;
-frame_ = [bBox_.vertices(4,:)-bBox_.vertices(2,:) bBox_.vertices(1,:)-bBox_.vertices(2,:) bBox_.vertices(6,:)-bBox_.vertices(2,:)];
+global bBox_; bBox_ = [];
+global frame_; frame_ = [];
+% bBox_.vertices = [
+% 	15.023020579    26.386739200	2.100000000
+% 	0.000000000  	0.000000000		0.000000000
+% 	26.788998012    26.386739200	2.100000000
+% 	11.765977433	0.000000000		0.000000000
+% 	15.023020579    26.386739200	3.952866730
+% 	0.000000000  	0.000000000		1.852866730
+% 	26.788998012    26.386739200	3.952866730
+% 	11.765977433	0.000000000		1.852866730
+% ];
+% bBox_.eNodMat = [2 4 3 1 6 8 7 5];	
+% frame_ = [bBox_.vertices(4,:)-bBox_.vertices(2,:) bBox_.vertices(1,:)-bBox_.vertices(2,:) bBox_.vertices(6,:)-bBox_.vertices(2,:)];
 
 %% Mesh & design domain description
 % global surfTriMeshStruct_; %% input triangular surface mesh for voxelizing
