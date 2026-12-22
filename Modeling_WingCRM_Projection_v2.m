@@ -5,7 +5,7 @@ outPath_ = './out/';  %recommend to use absolute path direction
 if ~exist(outPath_, 'dir'), mkdir(outPath_); end
 
 %%1. Load Triangular Surface Mesh (.ply)
-inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/CRM_WB_half_wing_000_RAW.obj');	
+inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/CRM_WB_half_wing_000_TIP_CAP_CUT_L26_08.obj');	
 Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 
 %%2. Voxelizing
@@ -48,8 +48,8 @@ if 1
 	subplot(2,4,7); Vis_DrawPSPData_WingCRM(pspWingMesh_, pspNodalLoads(:,2,2)); title('Equivalent Nodal Loads at AA-4 in Y-Dir');
 	subplot(2,4,8); Vis_DrawPSPData_WingCRM(pspWingMesh_, pspNodalLoads(:,3,2)); title('Equivalent Nodal Loads at AA-4 in Z-Dir');
 	
-	figure; ShowLoadingCondition_originalMesh(pspWingMesh_, pspNodalLoads(:,:,1), 5); title('Load vector at AA-0');
-	figure; ShowLoadingCondition_originalMesh(pspWingMesh_, pspNodalLoads(:,:,2), 5); title('Load vector at AA-4');
+	% figure; ShowLoadingCondition_originalMesh(pspWingMesh_, pspNodalLoads(:,:,1), 5); title('Load vector at AA-0');
+	% figure; ShowLoadingCondition_originalMesh(pspWingMesh_, pspNodalLoads(:,:,2), 5); title('Load vector at AA-4');
 end
 
 
@@ -71,16 +71,6 @@ if 1
 	subplot(2,4,6); Vis_DrawPSPData_WingCRM(inputMeshCompact, pspTargetNodalLoads(:,1,2)); title('Fx at AA-4 on Input Mesh');
 	subplot(2,4,7); Vis_DrawPSPData_WingCRM(inputMeshCompact, pspTargetNodalLoads(:,2,2)); title('Fy at AA-4 on Input Mesh');
 	subplot(2,4,8); Vis_DrawPSPData_WingCRM(inputMeshCompact, pspTargetNodalLoads(:,3,2)); title('Fz at AA-4 on Input Mesh');
-
-	% aLoads_aa_0_Tri = pspTargetNodalLoads(:,:,1);
-	% aLoads_aa_4_Tri = pspTargetNodalLoads(:,:,2);
-	% fzLimitTri = max(eps,max(abs(pspTargetNodalLoads(:,3,:)),[],'all'));
-	% figure; Vis_DrawTriMesh(inputSurfaceTriMesh_,0,aLoads_aa_0_Tri(:,3));
-	% clim([-fzLimitTri fzLimitTri]); colorbar; title('Final OBJ nodal F_z (N), 0 deg');
-	% figure; Vis_DrawTriMesh(inputSurfaceTriMesh_,0,aLoads_aa_4_Tri(:,3));
-	% clim([-fzLimitTri fzLimitTri]); colorbar; title('Final OBJ nodal F_z (N), 4 deg');
-	% disp(table([0;4],pspLoadInfo.liftN/1000,pspTargetInfo.liftN/1000,100*pspTargetInfo.coverage, ...
-		% 'VariableNames',{'AoA_deg','OriginalLift_kN','FinalLift_kN','MeasuredArea_pct'}));
 end
 
 
@@ -91,7 +81,7 @@ quadPSPOptions.MomentOrigin = pspLoadInfo.momentOrigin;
 	inputSurfaceTriMesh_, quadSurfaceMeshOnCartesianGrid_, voxelizedModel, bBox_, qInf, [0 4], quadPSPOptions);
 sQuadMeshCompact.faces = quadSurfaceMeshOnCartesianGrid_.faces;
 sQuadMeshCompact.vertices = quadSurfaceMeshOnCartesianGrid_.vertices;
-if 0
+if 1
 	figure;
 	subplot(2,4,1); Vis_DrawPSPData_WingCRM(pspWingMesh_, pressureCp(:,1)); title('Pressure Coefficient at AA-0');
 	subplot(2,4,2); Vis_DrawPSPData_WingCRM(sQuadMeshCompact, quadNodalLoads(:,1,1)); title('Fx at AA-0 on Sim Mesh');
@@ -143,38 +133,20 @@ if 1
 end
 
 
-%%3.8 Setup Passive elements
+%%3.8 Setup Passive Solid elements
 if 1
-	passiveElements_ = SetPassiveElements(loadingCond_(1).arr);
+	passiveElements_ = SetPassiveElements_New();
 end
 
 
-% Lower-wing PSP gap next to the root. Window is in physical metres.
-if 0
-	rootGapXY = [0.08 0; 1.50 1.35];
-	rootGapFaces = find(quadPSPInfo.faceLowerMissingAreaM2(:,2)>0);
-	gapFaces = quadSurfaceMeshOnCartesianGrid_.faces(rootGapFaces,:);
-	inRootGap = true(numel(rootGapFaces),1);
-	for axis = 1:2
-		bounds = reshape(quadSurfaceMeshOnCartesianGrid_.vertices(gapFaces(:),axis),size(gapFaces));
-		inRootGap = inRootGap & max(bounds,[],2)>rootGapXY(1,axis) ...
-							& min(bounds,[],2)<rootGapXY(2,axis);
-	end
-	rootGapFaces = rootGapFaces(inRootGap);
-	rootGapOwners = quadSurfaceMeshOnCartesianGrid_.ownerElementIDs(rootGapFaces);
-	rootGapPassiveElements = setdiff(rootGapOwners,passiveElements_);
-	passiveElements_ = union(passiveElements_,rootGapPassiveElements);
-	passiveElements_ = sort(passiveElements_);
-	disp(['Passive ratio: ', sprintf('%f', numel(passiveElements_)/meshHierarchy_.numElements)]);
-end
-
+%%3.9 Setup Passive Void elements
+%% TBA
+%% passiveVoidElements_ = ...
 
 %% Check FEM model
 if 1
 	figure; ShowFEModel();
 end
-
-
 
 %%4.0 Port *.TopVoxel
 if 0

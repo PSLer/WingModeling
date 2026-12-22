@@ -37,6 +37,7 @@ global loadDiagnostics_; loadDiagnostics_ = [];
 global loadingCond_; loadingCond_ = []; %% applied forces
 global fixingCond_; fixingCond_ = []; %% fixed nodes
 global passiveElements_; passiveElements_ = [];
+global passiveVoidElements_; passiveVoidElements_ = [];
 
 global volumeFractionDesign_; volumeFractionDesign_ = 0;
 global voxelsOnBoundary_; voxelsOnBoundary_ = [];

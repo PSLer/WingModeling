@@ -35,7 +35,7 @@ function ShowFEModel()
 		fixing_XYZ = find(7==fixingState);
 		if ~isempty(fixing_XYZ)
 			fixedV = nodeCoords_(fixingCond_(fixing_XYZ,1),:);
-			plot3(fixedV(:,1), fixedV(:,2), fixedV(:,3), '*', 'Color', [0 0 0]);
+			plot3(fixedV(:,1), fixedV(:,2), fixedV(:,3), '.', 'Color', [0 0 0]);
 		end
 		%%X-Y
 		fixing_XY = find(6==fixingState);
