@@ -67,12 +67,12 @@ end
 function [box,frame] = fitWingBox(vertices,faces)
 	% CRM coordinates use X along the chord, Y along the span and Z up.
 	% Sample interior span stations so neither the root nor the tip cap sets the slopes.
-	minY = min(vertices(:,2));
+	rootY = 0; % Physical wing-root plane in CRM work coordinates.
 	maxY = max(vertices(:,2));
-	stations = minY + (maxY-minY)*linspace(.1,.9,21)';
+	stations = rootY + (maxY-rootY)*[.05; .95];
 	edgeStart = vertices(reshape(faces(:,[1 2 3]),[],1),:);
 	edgeEnd = vertices(reshape(faces(:,[2 3 1]),[],1),:);
-	leadingX = zeros(size(stations));
+	midChordX = zeros(size(stations));
 	midHeight = zeros(size(stations));
 	for i = 1:numel(stations)
 		y = stations(i);
@@ -81,15 +81,16 @@ function [box,frame] = fitWingBox(vertices,faces)
 		b = edgeEnd(crossing,:);
 		t = (y-a(:,2))./(b(:,2)-a(:,2));
 		section = a+t.*(b-a);
-		leadingX(i) = min(section(:,1));
+		midChordX(i) = (min(section(:,1))+max(section(:,1)))/2;
 		midHeight(i) = (min(section(:,3))+max(section(:,3)))/2;
 	end
-	% Fit sweep to the leading edge and dihedral to the sectional mid-height.
-	sweep = polyfit(stations,leadingX,1);
-	dihedral = polyfit(stations,midHeight,1);
-	basis = [1 0 0; sweep(1) 1 dihedral(1); 0 0 1];
+	% Fit the span direction through the sectional bounding-box centers.
+	sweep = diff(midChordX)/diff(stations);
+	dihedral = diff(midHeight)/diff(stations);
+	basis = [1 0 0; sweep 1 dihedral; 0 0 1];
 	localVertices = (vertices-vertices(1,:))/basis;
 	lower = min(localVertices,[],1);
+	lower(2) = rootY-vertices(1,2);
 	upper = max(localVertices,[],1);
 	bits = [0 0 0; 1 0 0; 1 1 0; 0 1 0; 0 0 1; 1 0 1; 1 1 1; 0 1 1];
 	corners = vertices(1,:) + (lower+bits.*(upper-lower))*basis;
