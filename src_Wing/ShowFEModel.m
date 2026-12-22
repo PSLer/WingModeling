@@ -1,7 +1,7 @@
 function ShowFEModel()
 	global meshHierarchy_;
 	global nodeCoords_;
-	global passiveElements_;
+	global passiveElements_ passiveVoidElements_;
 	global loadingCond_ fixingCond_;
 	
 	patch2draw.vertices = meshHierarchy_.boundaryNodeCoords;
@@ -19,6 +19,19 @@ function ShowFEModel()
 		hd2 = patch(a);	
 	else
 		hd2 = [];
+	end
+	
+	if ~isempty(passiveVoidElements_)
+		ieNodMat = zeros(numel(passiveVoidElements_),8);
+		ieNodMat(:,[4 3 8 7]) = meshHierarchy_.eNodMat(passiveVoidElements_,:);
+		ieNodMat(:,[1 2 5 6]) = meshHierarchy_.eNodMat(passiveVoidElements_,:)+1;	
+		tmp = ieNodMat(:, [4 3 2 1  5 6 7 8  1 2 6 5  8 7 3 4  5 8 4 1  2 3 7 6])';
+		tmp = reshape(tmp,4,6*numel(passiveVoidElements_))';
+		a.vertices = nodeCoords_;
+		a.faces = tmp;
+		hd2B = patch(a);	
+	else
+		hd2B = [];
 	end
 	
 	if 0 %%Loads
@@ -78,6 +91,7 @@ function ShowFEModel()
 	view(3);
 	set(hd, 'FaceColor', [65 174 118]/255, 'FaceAlpha', 1, 'EdgeColor', 'None');
 	set(hd2, 'FaceColor', [100 100 100]/255, 'FaceAlpha', 1, 'EdgeColor', 'None');
+	set(hd2B, 'FaceColor', [0 0 255]/255, 'FaceAlpha', 1.0, 'EdgeColor', 'None');
 	
 	axis('equal'); axis('tight'); axis('on');
 	xlabel('X'); ylabel('Y'); zlabel('Z');	

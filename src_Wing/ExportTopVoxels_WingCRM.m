@@ -1,5 +1,5 @@
 function ExportTopVoxels_WingCRM(fileName, loads)
-	global frame_ meshHierarchy_ fixingCond_ passiveElements_ nelx_ nely_ nelz_;
+	global frame_ meshHierarchy_ fixingCond_ passiveElements_ passiveVoidElements_ nelx_ nely_ nelz_;
 	
 	fid = fopen(fileName, 'w');
 	fprintf(fid, '%s %s %s %s', '#Voxel Model for SGLDBench'); fprintf(fid, '\n');
@@ -19,6 +19,11 @@ function ExportTopVoxels_WingCRM(fileName, loads)
 	if ~isempty(passiveElements_)
 		fprintf(fid, '%d\n', meshHierarchy_.eleMapBack(passiveElements_));
 	end	
+	fprintf(fid, '%s %s ', '#Passive void elements:');
+	fprintf(fid, '%d\n', numel(passiveVoidElements_));
+	if ~isempty(passiveVoidElements_)
+		fprintf(fid, '%d\n', meshHierarchy_.eleMapBack(passiveVoidElements_));
+	end		
 	fprintf(fid, '%s ', '#Fixations:');
 	fprintf(fid, '%d\n', size(fixingCond_,1));		
 	if ~isempty(fixingCond_)

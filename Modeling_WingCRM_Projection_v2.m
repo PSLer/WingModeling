@@ -37,7 +37,7 @@ aLoads_aa_4_original = pspNodalLoads(:,:,2);
 % Use the original viewer and the same color range for both Fz plots.
 pspWingMesh_.vertices = originalSurfaceTriMeshFrom_p3d_.vertices ;
 pspWingMesh_.faces = originalSurfaceTriMeshFrom_p3d_.faces(originalSurfaceTriMeshFrom_p3d_.faceBlockID>=3,:);
-if 1
+if 0
 	figure;
 	subplot(2,4,1); Vis_DrawPSPData_WingCRM(pspWingMesh_, pressureCp(:,1)); title('Pressure Coefficient at AA-0');
 	subplot(2,4,2); Vis_DrawPSPData_WingCRM(pspWingMesh_, pspNodalLoads(:,1,1)); title('Equivalent Nodal Loads at AA-0 in X-Dir');
@@ -54,7 +54,7 @@ end
 
 
 %%3.3 Transfer pressureCp from originalSurfaceTriMeshFrom_p3d_ to inputSurfaceTriMesh_
-if 1
+if 0
 	pspMapOptions.Refinement = 1;
 	pspMapOptions.MomentOrigin = pspLoadInfo.momentOrigin;
 	[pspTargetNodalLoads, pspTargetInfo] = MapPSPToTriSurface_WingCRM( ...
@@ -81,7 +81,7 @@ quadPSPOptions.MomentOrigin = pspLoadInfo.momentOrigin;
 	inputSurfaceTriMesh_, quadSurfaceMeshOnCartesianGrid_, voxelizedModel, bBox_, qInf, [0 4], quadPSPOptions);
 sQuadMeshCompact.faces = quadSurfaceMeshOnCartesianGrid_.faces;
 sQuadMeshCompact.vertices = quadSurfaceMeshOnCartesianGrid_.vertices;
-if 1
+if 0
 	figure;
 	subplot(2,4,1); Vis_DrawPSPData_WingCRM(pspWingMesh_, pressureCp(:,1)); title('Pressure Coefficient at AA-0');
 	subplot(2,4,2); Vis_DrawPSPData_WingCRM(sQuadMeshCompact, quadNodalLoads(:,1,1)); title('Fx at AA-0 on Sim Mesh');
@@ -117,7 +117,7 @@ for ii=1:size(quadNodalLoads,3)
 end
 loadingCond_(end+1).arr = loadEngine;
 
-if 1
+if 0
 	%%show loads
 	figure;
 	subplot(1,3,1); ShowLoadingCondition_simMesh(sQuadMeshCompact, loadingCond_(1), 500);
@@ -127,7 +127,6 @@ end
 
 %%3.7 Setup Fixations
 if 1
-	xStart = 0.80; xEnd = 8.85; 
 	xStart = 0.88; xEnd = 8.70; %%Raw
 	fixingCond_ = ApplyFixation(xStart, xEnd);
 end
@@ -139,9 +138,12 @@ if 1
 end
 
 
-%%3.9 Setup Passive Void elements
-%% TBA
-%% passiveVoidElements_ = ...
+%%3.9 Adding gaps and Setup Passive Void elements
+if 1
+	passiveVoidMask = SetPassiveVoidElements_WingCRM(voxelizedModel, bBox_, [xStart xEnd], './data/CRM_WB_half_wing_000.obj');
+	passiveVoidElements_ = find(passiveVoidMask);
+	Integrate2SimMesh();
+end
 
 %% Check FEM model
 if 1
