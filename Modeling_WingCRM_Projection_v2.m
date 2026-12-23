@@ -10,7 +10,7 @@ Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 
 %%2. Voxelizing
 [voxelizedModel, quadSurfaceMeshOnCartesianGrid_] = VoxelizeDomain_WingCRM(1900, [1 1 1]);
-% figure; Vis_DrawTriMesh(quadSurfaceMeshOnCartesianGrid_,1,[]);
+% figure; Vis_DrawTriMesh(quadSurfaceMeshOnCartesianGrid_,1,[]); %%view(-200,24)
 
 %%2.1 Project the native voxel quads onto the triangle surface (Bukenberger et al.)
 [quadSurfaceMeshOnCartesianGridMorphed_, projectionInfo] = ProjectVoxelQuads_WingCRM( ...
