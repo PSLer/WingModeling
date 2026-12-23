@@ -5,7 +5,7 @@ outPath_ = './out/';  %recommend to use absolute path direction
 if ~exist(outPath_, 'dir'), mkdir(outPath_); end
 
 %%1. Load Triangular Surface Mesh (.ply)
-inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/CRM_WB_half_wing_000_TIP_CAP_CUT_L26_08.obj');	
+inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/Wing_CRM_L26_08.obj');	
 Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 
 %%2. Voxelizing
@@ -152,8 +152,5 @@ end
 
 %%4.0 Port *.TopVoxel
 if 0
-	testLoad = loadingCond_(2);
-	[~, overlapednodes] = intersect(testLoad.arr(:,1), loadingCond_(3).arr(:,1));
-	testLoad.arr(overlapednodes,2:4) = testLoad.arr(overlapednodes,2:4) + loadingCond_(3).arr(:,2:4);
-	% ExportTopVoxels_WingCRM('./out/WingCRM_R3800_e8x8x8mm_aa4.TopVoxel', loadingCond_(2));
+	ExportTopVoxels_WingCRM('./out/Wing_CRM_L26_08_Gap_R1900_e8x8x8mm_aa0aa4Engine.TopVoxel', loadingCond_);
 end

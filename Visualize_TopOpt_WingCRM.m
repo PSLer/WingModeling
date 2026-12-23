@@ -4,8 +4,9 @@ addpath('./src_Wing/');
 Data_GlobalVariables;
 outPath_ = './out/';  %recommend to use absolute path direction
 if ~exist(outPath_, 'dir'), mkdir(outPath_); end
+inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/Wing_CRM_L26_08.obj');	%%to get bBox_: Wing_CRM_L26_08 or Wing_CRM_L24_9854
 
-fid = fopen('./out/Result_OptimizedStructDesign_00020.bin', 'rb');
+fid = fopen('./out/Result_OptimizedStructDesign.bin', 'rb');
 nely_    = fread(fid, 1, 'int64');
 nelx_    = fread(fid, 1, 'int64');
 nelz_    = fread(fid, 1, 'int64');
