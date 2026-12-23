@@ -152,5 +152,5 @@ end
 
 %%4.0 Port *.TopVoxel
 if 0
-	ExportTopVoxels_WingCRM('./out/Wing_CRM_L26_08_Gap_R1900_e8x8x8mm_aa0aa4Engine.TopVoxel', loadingCond_);
+	ExportTopVoxels_WingCRM('./out/Wing_CRM_L26_08_Gap_R1900_e16x16x16mm_aa0aa4Engine.TopVoxel', loadingCond_);
 end
