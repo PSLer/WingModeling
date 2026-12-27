@@ -25,5 +25,6 @@ function ShowLoadingCondition_originalMesh(surfMesh, loadingCondToBeShow, sampsS
 								0, 'Color', [255 127 0.0]/255, 'LineWidth', 2, 'MaxHeadSize', 1, 'MaxHeadSize', 1);
 	view(0,30); %light;
 	axis('equal'); axis('tight'); axis('on');
-	xlabel('X'); ylabel('Y'); zlabel('Z');	
+	xlabel('X (m)'); ylabel('Y (m)'); zlabel('Z (m)');
+    set(gca, 'FontName', 'Times New Roman', 'FontSize', 30);
 end

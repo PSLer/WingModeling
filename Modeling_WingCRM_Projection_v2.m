@@ -5,7 +5,7 @@ outPath_ = './out/';  %recommend to use absolute path direction
 if ~exist(outPath_, 'dir'), mkdir(outPath_); end
 
 %%1. Load Triangular Surface Mesh (.ply)
-inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/Wing_CRM_L26_08.obj');	
+inputSurfaceTriMesh_ = LoadTriFaceMesh_objFormat_WingCRM('./data/Wing_CRM_L24_9854.obj');	
 Vis_DrawTriMesh(inputSurfaceTriMesh_, 1, 'faceGroups');
 
 %%2. Voxelizing
@@ -139,7 +139,7 @@ end
 
 
 %%3.9 Adding gaps and Setup Passive Void elements
-if 1
+if 0
 	passiveVoidMask = SetPassiveVoidElements_WingCRM(voxelizedModel, bBox_, [xStart xEnd], './data/CRM_WB_half_wing_000.obj');
 	passiveVoidElements_ = find(passiveVoidMask);
 	Integrate2SimMesh();

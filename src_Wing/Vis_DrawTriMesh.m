@@ -30,5 +30,6 @@ function hd = Vis_DrawTriMesh(triMesh, showBbox, entityBycolor)
 	
 	% view(-90,40); light
 	axis('equal'); axis('tight'); axis('on');
-	xlabel('X'); ylabel('Y'); zlabel('Z');
+	xlabel('X (m)'); ylabel('Y (m)'); zlabel('Z (m)');
+    set(gca, 'FontName', 'Times New Roman', 'FontSize', 30);
 end
