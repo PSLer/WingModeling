@@ -43,7 +43,7 @@ if 1
 end
 
 boundaryMeshQuad = GenerateCartesianMesh3D_WingCRM(volumeDesign);
-figure; Vis_DrawTriMesh(boundaryMeshQuad,1,[]);
+figure; Vis_DrawTriMesh(boundaryMeshQuad,0,[]); view(20,20); lighting gouraud; light; light('position', [1 0 0]);
 
 %%write to .stl
 boundaryMeshTri = boundaryMeshQuad;
